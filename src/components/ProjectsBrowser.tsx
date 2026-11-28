@@ -1,13 +1,12 @@
 'use client';
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 
 import Carousel from './Carousel';
 import FactsGrid from './FactsGrid';
+import FlowerNav from './FlowerNav';
 import PhotoTable from './PhotoTable';
 import type { LeadShot, Note, Project, SpecGroup } from '@/content/projects';
-import { COPY } from '@/content/site';
 import { flipHeading } from '@/lib/flipHeading';
 import { PANE_ENTER, prefersReducedMotion, staggerZones, zonesOf } from '@/lib/motion';
 import styles from './ProjectsBrowser.module.css';
@@ -15,14 +14,6 @@ import styles from './ProjectsBrowser.module.css';
 type ProjectsBrowserProps = {
   projects: Project[];
 };
-
-/* How long the drawer waits once the pointer has left it (or the deck) before
-   tucking the cards away, so crossing the gap between the two never closes it. */
-const DISMISS_MS = 280;
-
-/* After a project is picked: long enough to see its card pull out of the
-   stack (the row's 250ms transition) before the stack leaves. */
-const PICKED_MS = 220;
 
 const LINKS_TITLE = 'Links';
 const SPECS_TITLE = 'Tech Stack';
@@ -33,22 +24,8 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
      so a project can be linked to directly and back/forward restore it. The
      case study is open by default, and prerendered that way. */
   const [selected, setSelected] = useState(0);
-  /* The project list lives in a drawer off the left edge, so the project
-     itself gets the whole column. */
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const detail = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const root = useRef<HTMLElement>(null);
-  const deck = useRef<HTMLButtonElement>(null);
-  const sun = useRef<HTMLDivElement>(null);
-  const drawer = useRef<HTMLDivElement>(null);
-  const scrim = useRef<HTMLDivElement>(null);
-  const dismissTimer = useRef<number | undefined>(undefined);
-  /* Set when the drawer is opened by click or key, which hands focus to the
-     selected card; opening on hover leaves focus alone. */
-  const focusOnOpen = useRef(false);
-  const drawerWasOpen = useRef(false);
   /* Set by a user-driven switch (click, keys, back/forward). The hash read on
      mount leaves it false: the page-level enter already covers first paint. */
   const animateSwitch = useRef(false);
@@ -224,158 +201,7 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
     };
   }, [project.slug]);
 
-  /* The sun hangs from the header's rule at the top of the page and rises into
-     the screen's corner as the header scrolls away: --sun-top is the rule's
-     distance from the top of the view, never less than zero. */
-  useLayoutEffect(() => {
-    const section = root.current;
-    const header = document.querySelector('header');
-    if (!section || !header) return;
-    let frame = 0;
-    const place = () => {
-      frame = 0;
-      const top = Math.max(0, header.getBoundingClientRect().bottom);
-      section.style.setProperty('--sun-top', `${Math.round(top)}px`);
-    };
-    const queue = () => {
-      if (!frame) frame = requestAnimationFrame(place);
-    };
-    place();
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', queue);
-      window.removeEventListener('resize', queue);
-    };
-  }, []);
-
-  /* The sun's petals stretch into beams one after another, and the project
-     cards rise out of the corner along them; closing draws both back in,
-     last first. The scrim fades with them. Reduced motion skips straight to
-     the CSS states. */
-  useLayoutEffect(() => {
-    /* Only a change animates. Comparing against the last state, not a
-       first-run flag: StrictMode runs this twice on mount, and a flag would
-       let the second run play the closing sweep over the page's entrance. */
-    if (drawerWasOpen.current === drawerOpen) return;
-    drawerWasOpen.current = drawerOpen;
-    const panel = drawer.current;
-    const shade = scrim.current;
-    const rays = sun.current;
-    if (!panel || !shade || !rays || prefersReducedMotion()) return;
-    const cards = panel.querySelectorAll('[role="presentation"]');
-    const beams = rays.querySelectorAll('[data-beam]');
-
-    if (drawerOpen) {
-      const timeline = gsap.timeline();
-      timeline
-        .fromTo(shade, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'none' }, 0)
-        .fromTo(
-          beams,
-          { scaleX: 0 },
-          { scaleX: 1, duration: 0.5, ease: 'power3.out', stagger: 0.06 },
-          0,
-        )
-        .fromTo(
-          cards,
-          /* Opacity, not autoAlpha: a card hidden by visibility can't take the
-             focus a keyboard opening hands it. From up and to the left: out
-             of the sun. */
-          { x: -48, y: -48, scale: 0.55, opacity: 0 },
-          { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: 0.06 },
-          0.12,
-        );
-      return () => {
-        timeline.progress(1).kill();
-      };
-    }
-
-    /* data-open is already gone, which hides them in CSS; held visible
-       inline until the cards are in. */
-    gsap.set([panel, shade], { visibility: 'visible' });
-    gsap.set(beams, { scaleX: 1 });
-    const timeline = gsap.timeline({
-      /* Only what GSAP set: 'all' would wipe the whole style attribute,
-         and with it each card's --t, its place in the fan. */
-      onComplete: () => {
-        gsap.set([panel, shade], { clearProps: 'visibility,opacity' });
-        gsap.set([...cards, ...beams], { clearProps: 'transform,opacity' });
-      },
-    });
-    timeline
-      .to(
-        cards,
-        {
-          x: -40,
-          y: -40,
-          scale: 0.6,
-          opacity: 0,
-          duration: 0.28,
-          ease: 'power2.in',
-          stagger: { each: 0.04, from: 'end' },
-        },
-        0,
-      )
-      .to(
-        beams,
-        { scaleX: 0, duration: 0.3, ease: 'power2.in', stagger: { each: 0.04, from: 'end' } },
-        0.08,
-      )
-      .to(shade, { autoAlpha: 0, duration: 0.3, ease: 'none' }, 0.1);
-    return () => {
-      timeline.progress(1).kill();
-    };
-  }, [drawerOpen]);
-
-  useEffect(() => {
-    if (!drawerOpen) return;
-    if (focusOnOpen.current) {
-      focusOnOpen.current = false;
-      tabs.current[selected]?.focus();
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      const inside = drawer.current?.contains(document.activeElement);
-      dismiss();
-      if (inside) deck.current?.focus();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drawerOpen]);
-
-  useEffect(() => () => window.clearTimeout(dismissTimer.current), []);
-
-  function summon() {
-    window.clearTimeout(dismissTimer.current);
-    setDrawerOpen(true);
-  }
-
-  function dismiss() {
-    window.clearTimeout(dismissTimer.current);
-    setDrawerOpen(false);
-  }
-
-  function dismissSoon() {
-    window.clearTimeout(dismissTimer.current);
-    dismissTimer.current = window.setTimeout(() => setDrawerOpen(false), DISMISS_MS);
-  }
-
-  /* A mouse has already summoned the drawer by hovering, so its click only
-     hands focus over; touch and keyboard toggle. */
-  function onDeckClick(event: React.MouseEvent) {
-    const pointer = (event.nativeEvent as PointerEvent).pointerType;
-    if (pointer === 'mouse' || !drawerOpen) {
-      if (drawerOpen) tabs.current[selected]?.focus();
-      else focusOnOpen.current = true;
-      summon();
-    } else {
-      dismiss();
-    }
-  }
-
-  /* No element carries the bare slug as its id (tabs and panels are prefixed),
+  /* No element carries the bare slug as its id (the panel is prefixed),
      so the browser never scroll-jumps on the hash. */
   function select(index: number) {
     if (index !== selected) animateSwitch.current = true;
@@ -384,175 +210,37 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
   }
 
-  /* Picking a card puts the stack away and starts the new project from its
-     top, with focus on it. */
+  /* Picking a card (the flower closes itself) starts the new project from
+     its top, with focus on it. */
   function pick(index: number) {
     select(index);
-    window.clearTimeout(dismissTimer.current);
-    dismissTimer.current = window.setTimeout(() => {
-      setDrawerOpen(false);
-      detail.current?.focus({ preventScroll: true });
-      const top = detail.current?.getBoundingClientRect().top ?? 0;
-      if (top < 0) {
-        window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-      }
-    }, PICKED_MS);
-  }
-
-  /* Arrow keys move and select together (automatic activation); focus is moved by hand since only the selected tab is in the tab order. */
-  function onKeyDown(event: React.KeyboardEvent, index: number) {
-    const last = projects.length - 1;
-    let next: number;
-
-    switch (event.key) {
-      case 'ArrowDown':
-      case 'ArrowRight':
-        next = index === last ? 0 : index + 1;
-        break;
-      case 'ArrowUp':
-      case 'ArrowLeft':
-        next = index === 0 ? last : index - 1;
-        break;
-      case 'Home':
-        next = 0;
-        break;
-      case 'End':
-        next = last;
-        break;
-      default:
-        return;
+    detail.current?.focus({ preventScroll: true });
+    const top = detail.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     }
-
-    /* Stops the arrow keys from scrolling the list out from under the cursor. */
-    event.preventDefault();
-    select(next);
-    tabs.current[next]?.focus();
   }
-
-  const mouse = (event: React.PointerEvent) => event.pointerType === 'mouse';
 
   return (
     /* data-enter-stagger: the page's entrance flips the title while the
        detail's zones (data-zones, below) rise one after another. */
-    <section ref={root} className={styles.projects} data-enter-stagger="">
-      {/* A zinnia in the top-left corner, after the page loader: a quarter of
-          its octagon, labelled, with a petal for each project around it.
-          Hover and the petals stretch into beams that carry the projects out. */}
-      <div ref={sun} className={styles.sun} data-open={drawerOpen || undefined}>
-        <button
-          ref={deck}
-          type="button"
-          className={styles.sunTrigger}
-          aria-expanded={drawerOpen}
-          aria-controls="project-drawer"
-          onPointerEnter={(event) => mouse(event) && summon()}
-          onPointerLeave={(event) => mouse(event) && dismissSoon()}
-          onClick={onDeckClick}
-        >
-          <span aria-hidden="true" className={styles.sunFace} />
-          <span className={styles.sunLabel}>Projects</span>
-        </button>
-        {projects.map((item, i) => (
-          <span
-            key={item.slug}
-            aria-hidden="true"
-            className={styles.ray}
-            data-selected={i === selected || undefined}
-            style={{ '--t': fanAt(i, projects.length) } as React.CSSProperties}
-          >
-            <span className={styles.petal} />
-            <span data-beam="" className={styles.beam} />
-          </span>
-        ))}
-      </div>
-
-      <div
-        ref={scrim}
-        aria-hidden="true"
-        className={styles.scrim}
-        data-open={drawerOpen || undefined}
-        onClick={dismiss}
-      />
-
-      <div
-        ref={drawer}
-        id="project-drawer"
-        className={styles.drawer}
-        data-open={drawerOpen || undefined}
-        /* Closed, its cards are out of the tab order and the a11y tree. */
-        inert={!drawerOpen}
-        onPointerEnter={(event) => mouse(event) && summon()}
-        onPointerLeave={(event) => mouse(event) && dismissSoon()}
-        onBlur={(event) => {
-          const next = event.relatedTarget as Node | null;
-          if (next && !drawer.current?.contains(next) && next !== deck.current) dismiss();
-        }}
-      >
-        {/* No room for it on screen among the beams; read with the list. */}
-        <p id="project-drawer-intro" className="visuallyHidden">
-          {COPY.projects.intro}
-        </p>
-
-        {/* A tablist rather than a list of toggle buttons: exactly one project
-            is open at a time, and aria-controls is what tells a screen reader
-            that the panel is the thing each card opens. The li elements are
-            presentational so the tablist sees only its tabs. Each card sits
-            at the end of its beam. */}
-        <ol
-          role="tablist"
-          aria-label="Project list"
-          aria-describedby="project-drawer-intro"
-          aria-orientation="vertical"
-          className={styles.list}
-        >
-          {projects.map((item, i) => (
-            <li
-              key={item.slug}
-              role="presentation"
-              style={{ '--t': fanAt(i, projects.length) } as React.CSSProperties}
-            >
-              <button
-                type="button"
-                role="tab"
-                id={`tab-${item.slug}`}
-                ref={(el) => {
-                  tabs.current[i] = el;
-                }}
-                onClick={() => pick(i)}
-                onKeyDown={(event) => onKeyDown(event, i)}
-                aria-selected={i === selected}
-                /* Only the selected panel is rendered, so only the selected
-                   tab may point at one — a dangling id is an ARIA error. */
-                aria-controls={i === selected ? `panel-${item.slug}` : undefined}
-                tabIndex={i === selected ? 0 : -1}
-                className={styles.row}
-                data-selected={i === selected || undefined}
-              >
-                <span className={styles.rowBody}>
-                  <span className={styles.name}>{item.name}</span>
-                  <span className={styles.tagline}>{item.tagline}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <section className={styles.projects} data-enter-stagger="">
+      {/* The project list: a flower in the top-left corner, hanging from the
+          header's rule. Its cards link to each project's hash. */}
+      <FlowerNav projects={projects} selected={selected} onPick={pick} />
 
       {/* The page's heading for screen readers; on screen the project's own
-          title leads (the deck shows the position in the list). */}
+          title leads. */}
       <h1 className="visuallyHidden">Projects</h1>
 
-      {/* Named by its own title, which is always on screen (the tabs sit in
-          the drawer, inert while it is closed). No live region: the tab
-          relationship lets a screen reader move here deliberately, where
-          announcing the swap would read the carousel, the prose, the facts
-          and the notes on every keystroke. */}
+      {/* Named by its own title. Picking a project moves focus here. No live
+          region: announcing the swap would read the carousel, the prose, the
+          facts and the notes. */}
       <article
         ref={detail}
-        role="tabpanel"
         id={`panel-${project.slug}`}
         aria-labelledby={`title-${project.slug}`}
-        tabIndex={0}
+        tabIndex={-1}
         className={styles.detail}
         data-zones=""
       >
@@ -655,13 +343,6 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
       </article>
     </section>
   );
-}
-
-/** Where a project sits in the sun's fan, from 0 (the first beam, nearest
- * the top of the screen) to 1 (the last, nearest its left edge). The CSS
- * turns it into the beam's angle and length. */
-function fanAt(index: number, count: number) {
-  return count > 1 ? index / (count - 1) : 0.5;
 }
 
 /** One titled part of the page. Its heading flips in like the title as it

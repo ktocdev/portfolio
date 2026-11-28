@@ -124,6 +124,22 @@
   color-scheme: dark;
 }
 
+/* --- Color: the projects flower ----------------------------------------- */
+/* Indigos from the flower nav handoff. The same in both schemes: the flower
+   reads as one object on the light page and the dark one alike. */
+:root {
+  --flower-centre: #2e3160;
+  --flower-centre-hover: #363a72;
+  --flower-disk: #3c4080;
+  --flower-disk-hover: #4a4f99;
+  --flower-label: #eceeff;
+  --flower-label-rest: #b7b9e2;
+  --flower-petal: #4a4f99;
+  --flower-petal-inner: #686baa;
+  --flower-petal-back: #2e3160;
+  --flower-petal-back-inner: #3a3f7a;
+}
+
 /* --- Typography --------------------------------------------------------- */
 /* Every size is a clamp() keyed to viewport width AND height: the layout is
    designed to fit 100dvh, so type has to scale on both axes. Do not swap

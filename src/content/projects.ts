@@ -123,10 +123,14 @@ export type CaseSection = {
 /** One row of a project's Tech Stack: a layer of the build and what it's made with. */
 export type SpecGroup = { label: string; items: string[] };
 
+/** The project's mark on its card in the projects flower: an app icon, or an emoji. */
+export type ProjectMark = { src: string } | { emoji: string };
+
 export type Project = {
   slug: string;
   name: string;
   tagline: string;
+  mark?: ProjectMark;
   meta: string;
   description: string;
   /** A line under the title: the role, or what the work spans. */
@@ -149,6 +153,7 @@ export const PROJECTS: Project[] = [
     slug: 'discovery-education-design-systems',
     name: 'Discovery Education',
     tagline: 'Design system · Product teams',
+    mark: { src: '/media/project-icons/discovery-education.png' },
     meta: 'Vue · Nuxt · 2016–2026 · Case study',
     logo: {
       light: '/media/projects/de-logo-full-black-1.png',
@@ -553,6 +558,7 @@ export const PROJECTS: Project[] = [
     slug: 'ontrack',
     name: 'OnTrack',
     tagline: 'Restaurant maintenance management',
+    mark: { src: '/media/project-icons/ontrack.png' },
     meta: 'React PWA · Supabase · Docker · Cloudflare',
     description:
       'A mobile-first maintenance ticketing app for a Chicago restaurant group, built with the operations manager, who tests each release and requests features.',
@@ -579,6 +585,7 @@ export const PROJECTS: Project[] = [
     slug: 'main-character',
     name: 'Main Character',
     tagline: 'AI personal knowledge & retrieval system',
+    mark: { src: '/media/project-icons/main-character.png' },
     meta: 'Python · FastAPI · ChromaDB · Claude API',
     description:
       "An AI-powered journal that uses local embeddings, an entity graph, multi-level summaries, and semantic retrieval over personal entries. The retrieval pipeline grounds LLM responses in the user's actual journal history rather than generic model knowledge.",
@@ -671,6 +678,7 @@ export const PROJECTS: Project[] = [
     slug: 'gps3',
     name: 'GPS3',
     tagline: 'Guinea Pig Simulator 3',
+    mark: { emoji: '🐹' },
     meta: 'Vue 3 · TypeScript · Pinia · THREE.js · Vite',
     description:
       'A solo-developed virtual pet care simulator managing ten interconnected wellness needs across a 2D game view and an interactive 3D habitat. Its visual language was designed in Claude Design, converted into a standalone token-based design system, and ported back as the single source of styling truth.',
