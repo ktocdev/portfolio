@@ -41,18 +41,19 @@
 
 /* --- The flower's room ---------------------------------------------------- */
 /* The projects flower (FlowerNav) rests in the top-left corner as a quarter
-   circle about 207px across (124px on narrow screens). Where the side gutter
-   is narrower than that, the column starts below it. */
-@media (max-width: 88rem) {
-  .projects {
-    padding-top: calc(207px - var(--space-section-gap) + 0.75rem);
-  }
-}
-
-@media (max-width: 47.49rem) {
-  .projects {
-    padding-top: calc(124px - var(--space-section-gap) + 0.75rem);
-  }
+   circle, 235px × 0.88 across at its full size, scaled by --flower-k on
+   smaller screens. Where it would reach the column (its edge plus room for the
+   logo's overhanging globe and a gap, past the side gutter), the column starts
+   below it; otherwise it sits beside it. The clamp is the switch: the overlap
+   times 1000 is either nothing or far past the full padding. */
+.projects {
+  --flower-r: calc(235px * 0.88 * var(--flower-k));
+  --gutter: max(var(--space-page-x), (100vw - 60rem) / 2);
+  padding-top: clamp(
+    0px,
+    (var(--flower-r) + 3.5rem - var(--gutter)) * 1000,
+    var(--flower-r) - var(--space-section-gap) + 1.5rem
+  );
 }
 
 /* --- Detail panel ------------------------------------------------------- */

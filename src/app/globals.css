@@ -140,6 +140,43 @@
   --flower-petal-back-inner: #3a3f7a;
 }
 
+/* The flower's size: its full design size on a big screen, a step smaller
+   for each laptop width or height it steps down to, the smaller of the two
+   winning. Under 760px wide it is 0.6 and the open cards stack in a column
+   (FlowerNav.tsx). Registered as a number so FlowerNav can read the resolved
+   min() back, and the projects column can clear the flower by it. */
+@property --flower-k {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+:root {
+  --flower-kw: 1;
+  --flower-kh: 1;
+  --flower-k: min(var(--flower-kw), var(--flower-kh));
+}
+
+@media (max-width: 100rem) {
+  :root { --flower-kw: 0.85; }
+}
+
+@media (max-width: 85rem) {
+  :root { --flower-kw: 0.72; }
+}
+
+@media (max-width: 47.49rem) {
+  :root { --flower-kw: 0.6; }
+}
+
+@media (max-height: 56rem) {
+  :root { --flower-kh: 0.85; }
+}
+
+@media (max-height: 46rem) {
+  :root { --flower-kh: 0.72; }
+}
+
 /* --- Typography --------------------------------------------------------- */
 /* Every size is a clamp() keyed to viewport width AND height: the layout is
    designed to fit 100dvh, so type has to scale on both axes. Do not swap

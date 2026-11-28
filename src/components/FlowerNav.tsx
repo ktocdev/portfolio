@@ -53,10 +53,9 @@ const WIDE_AT: [number, number][] = [
   [11, 450],
 ];
 
-/* Below this width the cards stack in a column under a smaller flower. Keep
-   in step with the media query in FlowerNav.module.css. */
+/* Below this width the cards stack in a column under the flower. Keep in
+   step with the --flower-kw steps in globals.css. */
 const COMPACT_QUERY = '(max-width: 47.49rem)';
-const COMPACT_K = 0.6;
 const GUTTER = 16;
 
 const RING_EASE: [number, number, number, number] = [0.45, 0, 0.55, 1];
@@ -166,7 +165,8 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 
 /* --- Layout --------------------------------------------------------------- */
 
-type View = { width: number; height: number; top: number };
+/* k: the flower's scale on this screen, --flower-k from globals.css. */
+type View = { width: number; height: number; top: number; k: number };
 type Landing = { x: number; y: number; scale: number };
 
 /** Where each card's centre lands, in page px from C, and its scale. */
@@ -189,7 +189,7 @@ function landings(count: number, view: View, compact: boolean): Landing[] {
   /* A column under the flower, scaled down only where 340px won't fit. */
   const scale = Math.min(1, (view.width - 2 * GUTTER) / W);
   const step = (H + 10) * scale;
-  let y0 = CENTRE_R * COMPACT_K + 12 + (H * scale) / 2;
+  let y0 = CENTRE_R * view.k + 12 + (H * scale) / 2;
   const bottom = y0 + (count - 1) * step + (H * scale) / 2;
   if (bottom > room) y0 = Math.max((H * scale) / 2 + 8, y0 - (bottom - room));
   return Array.from({ length: count }, (_, i) => ({
@@ -228,7 +228,7 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
   const [flowerHot, setFlowerHot] = useState(false);
   /* The card under the pointer or focus, while open. */
   const [hot, setHot] = useState(-1);
-  const [view, setView] = useState<View>({ width: 1200, height: 800, top: 0 });
+  const [view, setView] = useState<View>({ width: 1200, height: 800, top: 0, k: 1 });
   const compact = useMedia(COMPACT_QUERY);
   const still = useMedia('(prefers-reduced-motion: reduce)');
 
@@ -249,10 +249,11 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
       frame = 0;
       const top = Math.round(Math.max(0, header.getBoundingClientRect().bottom));
       el.style.setProperty('--flower-top', `${top}px`);
+      const k = parseFloat(getComputedStyle(el).getPropertyValue('--flower-k')) || 1;
       setView((prev) =>
-        prev.top === top && prev.width === window.innerWidth && prev.height === window.innerHeight
+        prev.top === top && prev.k === k && prev.width === window.innerWidth && prev.height === window.innerHeight
           ? prev
-          : { width: window.innerWidth, height: window.innerHeight, top },
+          : { width: window.innerWidth, height: window.innerHeight, top, k },
       );
     };
     const queue = () => {
@@ -322,7 +323,7 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
   const flowerScale = grown ? 1 : REST;
   /* The bloom's own scale (CSS --flower-k): the cards' landings are in page
      px, so they are divided back out of it. */
-  const k = compact ? COMPACT_K : 1;
+  const k = view.k;
 
   const armTransition = open
     ? tr('transform', OPEN_MS, RING_CURVE)

@@ -6,7 +6,6 @@
    Clipped, so whatever turns above the rule or off the left edge is hidden
    behind the corner. */
 .layer {
-  --flower-k: 1;
   position: fixed;
   left: 0;
   top: var(--flower-top, 0px);
@@ -17,20 +16,13 @@
   pointer-events: none;
 }
 
-/* Narrow screens: a smaller flower, the cards stacked under it. Keep in step
-   with COMPACT_QUERY and COMPACT_K in FlowerNav.tsx. */
-@media (max-width: 47.49rem) {
-  .layer {
-    --flower-k: 0.6;
-  }
-}
-
 .bloom {
   position: absolute;
   left: 0;
   top: 0;
   width: 0;
   height: 0;
+  /* --flower-k (globals.css) steps the whole flower down on smaller screens. */
   transform: scale(var(--flower-k));
   transform-origin: 0 0;
 }
