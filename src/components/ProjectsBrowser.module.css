@@ -143,6 +143,9 @@
   display: inline-block;
   width: auto;
   height: 1.3em;
+  /* The negative margin below makes its box narrower than the image, and the
+     global max-width: 100% would then squeeze the image to fit it. */
+  max-width: none;
   vertical-align: -0.5em;
   /* The globe sits inside the D's curve, and the D's left edge is 33px into
      the 77px-tall artwork (where EDUCATION's E starts too): pull the image
