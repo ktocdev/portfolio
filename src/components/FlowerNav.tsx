@@ -72,9 +72,16 @@ const SPRING = 'cubic-bezier(.3,1.4,.5,1)';
 const SPROUT = 'cubic-bezier(.3,1.45,.5,1)';
 const RETRACT = 'cubic-bezier(.5,0,.75,0)';
 const OPEN_MS = 1800;
-const CLOSE_MS = 1500;
-/* How long the close's own timings apply before hover goes back to its quick spring. */
-const CLOSING_MS = 2300;
+/* Each step of the open, as [start after the petal peels, duration]: the
+   swirl as a petal, the reshape into the leaf, the recolour, the content. */
+const STEP = {
+  swirl: [0, 900],
+  shape: [520, 620],
+  colour: [1080, 320],
+  content: [1300, 280],
+} as const;
+/* The close is the open played backwards, this much faster. */
+const CLOSE_PACE = 0.65;
 /* Crossing from the centre onto a petal leaves one and enters the other. */
 const LEAVE_MS = 60;
 
@@ -176,6 +183,31 @@ const SWIRL_DELAY = PROJECT_ANGLES.map((a0) => {
   const peel = Math.min(1, Math.max(0, (PEEL_AT + 360 - a0) / SPIN));
   return Math.round(OPEN_MS * timeAt(peel, RING_EASE));
 });
+
+/* When the open's last step ends: the top card's content fading in. */
+const OPEN_END = Math.max(...SWIRL_DELAY) + STEP.content[0] + STEP.content[1];
+
+/** Where an open step that runs from `start` for `ms` falls in the close: the
+ * open run backwards and sped up, so what happened last now happens first. */
+const backwards = (start: number, ms: number) => ({
+  delay: Math.max(0, Math.round((OPEN_END - start - ms) * CLOSE_PACE)),
+  ms: Math.round(ms * CLOSE_PACE),
+});
+
+/** A cubic-bezier played backwards. */
+const reverse = ([x1, y1, x2, y2]: readonly number[]) =>
+  `cubic-bezier(${1 - x2},${1 - y2},${1 - x1},${1 - y1})`;
+
+const SWIRL_EASE = [0.35, 0.1, 0.25, 1] as const;
+const SHAPE_EASE = [0.45, 0, 0.25, 1] as const;
+const COLOUR_EASE = [0.25, 0.1, 0.25, 1] as const;
+const curve = (e: readonly number[]) => `cubic-bezier(${e.join(',')})`;
+
+/* The close's whole length: until then its timings apply, the flower stays
+   in bloom, and hover waits to go back to its quick spring. */
+const CLOSING_MS = Math.round(OPEN_END * CLOSE_PACE) + 100;
+const RING_BACK = backwards(0, OPEN_MS);
+const SCRIM_BACK = backwards(0, 350);
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
@@ -367,7 +399,8 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
     still ? 'none' : `${prop} ${ms}ms ${ease} ${delay}ms`;
   const join = (...parts: string[]) => (still ? 'none' : parts.join(', '));
 
-  const grown = open || flowerHot;
+  /* In bloom while open, through a close until it ends, and on hover. */
+  const grown = open || closing || flowerHot;
   const flowerScale = grown ? 1 : REST;
   /* The bloom's own scale (CSS --flower-k): the cards' landings are in page
      px, so they are divided back out of it. */
@@ -376,7 +409,7 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
   const armTransition = open
     ? tr('transform', OPEN_MS, RING_CURVE)
     : closing
-      ? tr('transform', CLOSE_MS, RING_CURVE, 650)
+      ? tr('transform', RING_BACK.ms, RING_CURVE, RING_BACK.delay)
       : tr('transform', 320, SPRING);
   const arm = (theta: number, scale: number): CSSProperties => ({
     transform: `rotate(${theta}deg) scale(${scale})`,
@@ -421,7 +454,10 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
         style={{
           transition: open
             ? join(tr('opacity', 350, 'ease'), tr('visibility', 0, 'linear'))
-            : join(tr('opacity', 300, 'ease', 750), tr('visibility', 0, 'linear', 1050)),
+            : join(
+                tr('opacity', SCRIM_BACK.ms, 'ease', SCRIM_BACK.delay),
+                tr('visibility', 0, 'linear', SCRIM_BACK.delay + SCRIM_BACK.ms),
+              ),
         }}
         onClick={() => setMenu(false)}
       />
@@ -563,20 +599,28 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
               const transform = open
                 ? `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) rotate(${psi.toFixed(2)}deg) scale(${(scale / k).toFixed(4)}, ${(scale / k).toFixed(4)})`
                 : `translate(${place.dist}px, 0px) rotate(0deg) scale(${place.sx}, ${place.sy})`;
-              const swirlTransition = open
-                ? tr('transform', 900, 'cubic-bezier(.35,.1,.25,1)', swirl)
-                : tr('transform', 620, 'cubic-bezier(.5,0,.5,1)', closing ? 380 : 0);
-              /* Swirl as a petal, then reshape into the leaf, then recolour,
-                 then show the content: each step readable on its own. */
+              /* Open: swirl as a petal, then reshape into the leaf, then
+                 recolour, then show the content, each step readable on its
+                 own. Close: the same steps backwards, so each petal rejoins
+                 the ring just as the turning flower brings its slot round. */
+              const step = (
+                prop: string,
+                [at, ms]: readonly [number, number],
+                ease: readonly number[] | 'ease',
+                now = false,
+              ) => {
+                const forward = ease === 'ease' ? 'ease' : curve(ease);
+                if (open) return tr(prop, ms, forward, now ? 0 : swirl + at);
+                const back = backwards(swirl + at, ms);
+                const backEase = reverse(ease === 'ease' ? COLOUR_EASE : ease);
+                return tr(prop, back.ms, backEase, closing ? back.delay : 0);
+              };
+              const swirlTransition = step('transform', STEP.swirl, SWIRL_EASE);
               const shapeTransition = join(
-                tr('background', 320, 'ease', open ? (settled ? 0 : swirl + 1080) : 0),
-                open
-                  ? tr('clip-path', 620, 'cubic-bezier(.45,0,.25,1)', swirl + 520)
-                  : tr('clip-path', 420, 'cubic-bezier(.45,0,.25,1)', closing ? 120 : 0),
+                step('background', STEP.colour, 'ease', settled),
+                step('clip-path', STEP.shape, SHAPE_EASE),
               );
-              const contentTransition = open
-                ? tr('opacity', 280, 'ease', settled ? 0 : swirl + 1300)
-                : tr('opacity', 120, 'ease');
+              const contentTransition = step('opacity', STEP.content, 'ease', settled);
               const content: CSSProperties = { opacity: open ? 1 : 0, transition: contentTransition };
               const current = i === selected;
 
