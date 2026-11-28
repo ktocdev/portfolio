@@ -384,14 +384,21 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
   });
 
   /* Decorative petals: a slimmer, darker back ring between the front petals
-     keeps the corner full once the project petals leave. The decorative front
-     petals fold away as the flower opens, so the project petals ride round as
-     the only light ones and the open flower settles on its back ring alone.
-     They sprout again only once a close has finished, if still hovered. */
+     keeps the corner full once the project petals leave. The front petals the
+     turn would bring into view (landing in the visible quarter) fold away as
+     the flower opens, while they are still hidden above the rule, so the open
+     flower shows only its back ring there. They sprout again only once a
+     close has finished, if still hovered. */
   const decoAngles = RING.filter((a) => !PROJECT_ANGLES.includes(a));
   const decos = [
     ...RING.map((a, i) => ({ theta: a + 11.25, size: BACK, back: true, i })),
-    ...decoAngles.map((a, i) => ({ theta: a, size: FRONT, back: false, i: i + 1 })),
+    ...decoAngles.map((a, i) => ({
+      theta: a,
+      size: FRONT,
+      back: false,
+      i: i + 1,
+      landsInView: (a + SPIN) % 360 < 90,
+    })),
   ];
   const petalPlace = (size: { len: number; wid: number }, out = grown) => {
     const sx = size.len / W;
@@ -484,7 +491,7 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
           </button>
 
           {decos.map((d) => {
-            const out = d.back ? grown : grown && !open && !closing;
+            const out = 'landsInView' in d && d.landsInView ? grown && !open && !closing : grown;
             const place = petalPlace(d.size, out);
             const sprout = out
               ? tr('transform', 520, SPROUT, open ? 0 : (d.i % 8) * 22)
