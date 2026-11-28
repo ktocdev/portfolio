@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 
 import type { Project } from '@/content/projects';
 import { COPY } from '@/content/site';
+import { shimmer } from '@/lib/motion';
 import styles from './FlowerNav.module.css';
 
 /*
@@ -68,6 +69,13 @@ const OPEN_MS = 1500;
 const CLOSING_MS = 2100;
 /* Crossing from the centre onto a petal leaves one and enters the other. */
 const LEAVE_MS = 60;
+
+/* The centre's call to action: the home button's glint, first once the page
+   has settled, then every so often, a few times at most. It stops for good
+   once the flower has been hovered, focused or opened. */
+const GLINT_FIRST_MS = 2500;
+const GLINT_EVERY_MS = 10000;
+const GLINT_TIMES = 3;
 
 /* --- Shapes --------------------------------------------------------------- */
 /* Petal and card are both 68-point polygons, clockwise from the right-middle
@@ -234,6 +242,9 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
 
   const layer = useRef<HTMLDivElement>(null);
   const centre = useRef<HTMLButtonElement>(null);
+  const glint = useRef<HTMLSpanElement>(null);
+  /* Set once the flower has been hovered, focused or opened: no more glints. */
+  const found = useRef(false);
   const closingTimer = useRef<number | undefined>(undefined);
   const leaveTimer = useRef<number | undefined>(undefined);
 
@@ -276,6 +287,35 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
     },
     [],
   );
+
+  useEffect(() => {
+    if (flowerHot || open) found.current = true;
+  }, [flowerHot, open]);
+
+  /* A hidden tab doesn't spend a glint: the next one waits for it to show. */
+  useEffect(() => {
+    if (still) return;
+    let left = GLINT_TIMES;
+    let timer = 0;
+    let sweep: Animation | undefined;
+    const next = (ms: number) => {
+      timer = window.setTimeout(play, ms);
+    };
+    const play = () => {
+      if (found.current || !glint.current) return;
+      if (document.hidden) {
+        document.addEventListener('visibilitychange', () => next(GLINT_FIRST_MS), { once: true });
+        return;
+      }
+      sweep = shimmer(glint.current);
+      if (--left > 0) next(GLINT_EVERY_MS);
+    };
+    next(GLINT_FIRST_MS);
+    return () => {
+      window.clearTimeout(timer);
+      sweep?.cancel();
+    };
+  }, [still]);
 
   function setMenu(next: boolean) {
     window.clearTimeout(closingTimer.current);
@@ -410,6 +450,13 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
                 height: DISK_R * 2,
                 transition: tr('background', 220, 'ease'),
               }}
+            />
+            {/* The glint's band crosses the quarter that shows, under the label. */}
+            <span
+              ref={glint}
+              aria-hidden="true"
+              className={styles.glint}
+              style={{ left: CENTRE_R, top: CENTRE_R, width: CENTRE_R, height: CENTRE_R }}
             />
             <span
               className={styles.label}

@@ -203,7 +203,16 @@ export function entranceHeld(section: Element | null | undefined): boolean {
  * the button at full strength.
  */
 function sweepShimmer(section: Element, delay: number): Animation | undefined {
-  return section.querySelector('[data-shimmer]')?.animate(SHIMMER, {
+  const target = section.querySelector('[data-shimmer]');
+  return target ? shimmer(target, delay) : undefined;
+}
+
+/**
+ * One pass of the light band across an element whose ::after is the band
+ * (parked off its left edge, as in ButtonLink.module.css), after `delay`.
+ */
+export function shimmer(target: Element, delay = 0): Animation {
+  return target.animate(SHIMMER, {
     pseudoElement: '::after',
     duration: SHIMMER_MS,
     delay,
