@@ -44,9 +44,10 @@ const TUCK = { dist: CENTRE_R * 0.62, sx: 0.2, sy: 0.3 };
    the ring settles looking as it started, and far enough that even the
    highest project petal reaches PEEL_AT before the turn ends. */
 const SPIN = 135;
-/* Where a project petal peels off the ring: 4 o'clock, 30° below the rule
-   (0° points right along it, angles growing clockwise). */
-const PEEL_AT = 30;
+/* Where a project petal peels off the ring: the second front slot below the
+   rule, 33.75° (0° points right along it, angles growing clockwise), a little
+   past 4 o'clock. */
+const PEEL_AT = 33.75;
 const RING = Array.from({ length: 16 }, (_, k) => 11.25 + 22.5 * k);
 /* The four slots in the hidden top-right quarter, highest first: the highest
    petal becomes the top card, so the cards fill in line without crossing. */
@@ -383,16 +384,19 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
   });
 
   /* Decorative petals: a slimmer, darker back ring between the front petals
-     keeps the corner full once the project petals leave. */
+     keeps the corner full once the project petals leave. The decorative front
+     petals fold away as the flower opens, so the project petals ride round as
+     the only light ones and the open flower settles on its back ring alone.
+     They sprout again only once a close has finished, if still hovered. */
   const decoAngles = RING.filter((a) => !PROJECT_ANGLES.includes(a));
   const decos = [
     ...RING.map((a, i) => ({ theta: a + 11.25, size: BACK, back: true, i })),
     ...decoAngles.map((a, i) => ({ theta: a, size: FRONT, back: false, i: i + 1 })),
   ];
-  const petalPlace = (size: { len: number; wid: number }) => {
+  const petalPlace = (size: { len: number; wid: number }, out = grown) => {
     const sx = size.len / W;
     const sy = size.wid / H;
-    return grown
+    return out
       ? { dist: BASE + size.len / 2, sx, sy }
       : { dist: TUCK.dist, sx: sx * TUCK.sx, sy: sy * TUCK.sy };
   };
@@ -480,10 +484,11 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
           </button>
 
           {decos.map((d) => {
-            const place = petalPlace(d.size);
-            const sprout = grown
+            const out = d.back ? grown : grown && !open && !closing;
+            const place = petalPlace(d.size, out);
+            const sprout = out
               ? tr('transform', 520, SPROUT, open ? 0 : (d.i % 8) * 22)
-              : tr('transform', 260, RETRACT);
+              : tr('transform', open ? 420 : 260, RETRACT);
             return (
               <div
                 key={`${d.back ? 'b' : 'f'}${d.theta}`}
