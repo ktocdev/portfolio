@@ -1,0 +1,235 @@
+/* The projects flower. Geometry and the choreography's transitions are inline
+   (FlowerNav.tsx); this sheet holds the layers, the type and the colours. */
+
+/* Everything is placed from C, this layer's top-left corner: the left edge of
+   the screen, on the header's rule (--flower-top, set by FlowerNav.tsx).
+   Clipped, so whatever turns above the rule or off the left edge is hidden
+   behind the corner. */
+.layer {
+  position: fixed;
+  left: 0;
+  top: var(--flower-top, 0px);
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bloom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  /* --flower-k (globals.css) steps the whole flower down on smaller screens. */
+  transform: scale(var(--flower-k));
+  transform-origin: 0 0;
+}
+
+/* Pinned at C: turns (and pops) the petal or card hanging from it. */
+.arm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+/* The 340×96 card box, centred on the arm; a petal is this box scaled down. */
+.box,
+.card {
+  position: absolute;
+  left: -170px;
+  top: -48px;
+  width: 340px;
+  height: 96px;
+}
+
+.box {
+  pointer-events: none;
+}
+
+.fill,
+.petalHit {
+  position: absolute;
+  inset: 0;
+}
+
+.fill {
+  pointer-events: none;
+}
+
+/* A visible petal toggles the menu too: pointer only, so no role. Its
+   clip-path limits the hit to the petal's own shape. */
+.petalHit {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* --- Cards ---------------------------------------------------------------- */
+
+.card {
+  box-sizing: border-box;
+  /* The extra left padding clears the big top-left curve. */
+  padding: 0 28px 0 36px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--text);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.mark {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mark img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.emoji {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tagline {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Centre --------------------------------------------------------------- */
+
+/* A circle centred on C, so only its bottom-right quarter shows. Flat: no
+   shadows, per the theme's elevation rule. */
+.centre {
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font: inherit;
+  background: var(--flower-centre);
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 50% 50%;
+  /* After the petals and cards in paint order, though first in the DOM. */
+  z-index: 1;
+  /* Keeps the glint's band inside the circle. */
+  overflow: hidden;
+}
+
+.centre[data-hot] {
+  background: var(--flower-centre-hover);
+}
+
+.centre:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.disk {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--flower-disk);
+}
+
+.centre[data-hot] .disk {
+  background: var(--flower-disk-hover);
+}
+
+.label {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+  transform-origin: 0 50%;
+}
+
+/* The call to action: the home button's light band (ButtonLink.module.css),
+   parked off the visible quarter's left edge until shimmer() in motion.ts
+   sweeps it across. */
+.glint {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glint::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(
+    105deg,
+    transparent 15%,
+    rgb(255 255 255 / 0.15) 38%,
+    rgb(255 255 255 / 0.7) 50%,
+    rgb(255 255 255 / 0.15) 62%,
+    transparent 85%
+  );
+  transform: translateX(-100%);
+}
+
+/* --- Scrim ---------------------------------------------------------------- */
+
+/* Dims and softens the page under the open cards; a click on it closes the
+   menu. Its fade is inline, timed to the open and the close. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.scrim[data-open] {
+  opacity: 1;
+  visibility: visible;
+}
