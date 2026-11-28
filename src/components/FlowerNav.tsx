@@ -10,9 +10,10 @@ import styles from './FlowerNav.module.css';
 /*
  * The projects flower (HANDOFF-flower-projects-nav.md): a quarter of an indigo
  * flower hangs from the header's rule in the left corner. Hover sprouts its
- * petals; a click turns the whole flower a quarter turn, and the four petals
- * that were hidden above the rule come down past it, peel off, swirl onto the
- * page and reshape into the project cards. Closing plays it backwards.
+ * petals; a click turns the whole flower 135°, and the four petals that were
+ * hidden above the rule come down past it. Each rides round to 4 o'clock in
+ * full view, then peels off, swirls onto the page and reshapes into its
+ * project card. Closing plays it backwards.
  *
  * Everything is placed against one origin C, the flower's centre, which is
  * the top-left corner of the clipping layer. Each petal or card hangs from an
@@ -39,8 +40,13 @@ const BACK = { len: 200, wid: 84 };
 /* At rest the petals shrink back under the centre. */
 const TUCK = { dist: CENTRE_R * 0.62, sx: 0.2, sy: 0.3 };
 
-/* The quarter turn that brings the hidden petals down onto the page. */
-const SPIN = 90;
+/* The turn that brings the hidden petals down onto the page: six slots, so
+   the ring settles looking as it started, and far enough that even the
+   highest project petal reaches PEEL_AT before the turn ends. */
+const SPIN = 135;
+/* Where a project petal peels off the ring: 4 o'clock, 30° below the rule
+   (0° points right along it, angles growing clockwise). */
+const PEEL_AT = 30;
 const RING = Array.from({ length: 16 }, (_, k) => 11.25 + 22.5 * k);
 /* The four slots in the hidden top-right quarter, highest first: the highest
    petal becomes the top card, so the cards fill in line without crossing. */
@@ -64,9 +70,10 @@ const RING_CURVE = `cubic-bezier(${RING_EASE.join(',')})`;
 const SPRING = 'cubic-bezier(.3,1.4,.5,1)';
 const SPROUT = 'cubic-bezier(.3,1.45,.5,1)';
 const RETRACT = 'cubic-bezier(.5,0,.75,0)';
-const OPEN_MS = 1500;
+const OPEN_MS = 1800;
+const CLOSE_MS = 1500;
 /* How long the close's own timings apply before hover goes back to its quick spring. */
-const CLOSING_MS = 2100;
+const CLOSING_MS = 2300;
 /* Crossing from the centre onto a petal leaves one and enters the other. */
 const LEAVE_MS = 60;
 
@@ -162,10 +169,10 @@ function timeAt(progress: number, [x1, y1, x2, y2]: [number, number, number, num
   return curve((lo + hi) / 2, x1, x2);
 }
 
-/* Each project petal peels off just before the spin carries it back down past
-   the rule: about 0ms for the lowest, 900ms for the highest. */
+/* Each project petal peels off when the spin carries it round to PEEL_AT,
+   having crossed the rule and ridden a sixth of a turn in full view. */
 const SWIRL_DELAY = PROJECT_ANGLES.map((a0) => {
-  const peel = Math.min(1, Math.max(0, (360 - a0 - 18) / SPIN));
+  const peel = Math.min(1, Math.max(0, (PEEL_AT + 360 - a0) / SPIN));
   return Math.round(OPEN_MS * timeAt(peel, RING_EASE));
 });
 
@@ -368,7 +375,7 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
   const armTransition = open
     ? tr('transform', OPEN_MS, RING_CURVE)
     : closing
-      ? tr('transform', 1300, RING_CURVE, 650)
+      ? tr('transform', CLOSE_MS, RING_CURVE, 650)
       : tr('transform', 320, SPRING);
   const arm = (theta: number, scale: number): CSSProperties => ({
     transform: `rotate(${theta}deg) scale(${scale})`,
