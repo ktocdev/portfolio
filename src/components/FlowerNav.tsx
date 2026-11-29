@@ -10,17 +10,16 @@ import styles from './FlowerNav.module.css';
 /*
  * The projects flower (HANDOFF-flower-projects-nav.md): a quarter of an indigo
  * flower hangs from the header's rule in the left corner. Hover sprouts its
- * petals; a click turns the whole flower 135°, and the four petals that were
- * hidden above the rule come down past it. Each rides round to 4 o'clock in
- * full view, then peels off, swirls onto the page and reshapes into its
- * project card. Closing plays it backwards.
+ * petals; a click leaves the flower where it is and peels its four front
+ * petals off one by one, the bottom one first, each moving straight out onto
+ * the page and reshaping into its project card. Closing plays it backwards.
  *
  * Everything is placed against one origin C, the flower's centre, which is
  * the top-left corner of the clipping layer. Each petal or card hangs from an
- * "arm" pinned at C that only rotates (and scales for the hover pop); the
- * child carries the translate, its own turn and its non-uniform scale. Turning
- * the arm while the child translates is what traces the swirl, so the two
- * transforms must stay separate. The whole choreography is per-property
+ * "arm" pinned at C that sets its slot's angle (and scales for the hover pop);
+ * the child carries the translate, its own turn and its non-uniform scale.
+ * The arm never turns during the open, so a peeling petal's translate is a
+ * straight line on the page. The whole choreography is per-property
  * transitions switched by state, the delays making the sequence.
  */
 
@@ -40,18 +39,12 @@ const BACK = { len: 200, wid: 84 };
 /* At rest the petals shrink back under the centre. */
 const TUCK = { dist: CENTRE_R * 0.62, sx: 0.2, sy: 0.3 };
 
-/* The turn that brings the hidden petals down onto the page: six slots, so
-   the ring settles looking as it started, and far enough that even the
-   highest project petal reaches PEEL_AT before the turn ends. */
-const SPIN = 135;
-/* Where a project petal peels off the ring: the second front slot below the
-   rule, 33.75° (0° points right along it, angles growing clockwise), a little
-   past 4 o'clock. */
-const PEEL_AT = 33.75;
+/* 0° points right along the rule, angles growing clockwise. */
 const RING = Array.from({ length: 16 }, (_, k) => 11.25 + 22.5 * k);
-/* The four slots in the hidden top-right quarter, highest first: the highest
-   petal becomes the top card, so the cards fill in line without crossing. */
-const PROJECT_ANGLES = [281.25, 303.75, 326.25, 348.75];
+/* The four front slots in the visible bottom-right quarter, highest first:
+   the highest petal becomes the top card, so the cards fill in line without
+   crossing. */
+const PROJECT_ANGLES = [11.25, 33.75, 56.25, 78.75];
 
 /* Open, on a wide screen: each card's left edge and vertical centre, from C. */
 const WIDE_AT: [number, number][] = [
@@ -66,16 +59,15 @@ const WIDE_AT: [number, number][] = [
 const COMPACT_QUERY = '(max-width: 47.49rem)';
 const GUTTER = 16;
 
-const RING_EASE: [number, number, number, number] = [0.45, 0, 0.55, 1];
-const RING_CURVE = `cubic-bezier(${RING_EASE.join(',')})`;
 const SPRING = 'cubic-bezier(.3,1.4,.5,1)';
 const SPROUT = 'cubic-bezier(.3,1.45,.5,1)';
 const RETRACT = 'cubic-bezier(.5,0,.75,0)';
-const OPEN_MS = 1800;
+/* The gap between one petal peeling off and the next. */
+const PEEL_GAP_MS = 180;
 /* Each step of the open, as [start after the petal peels, duration]: the
-   swirl as a petal, the reshape into the leaf, the recolour, the content. */
+   move out as a petal, the reshape into the leaf, the recolour, the content. */
 const STEP = {
-  swirl: [0, 900],
+  peel: [0, 900],
   shape: [520, 620],
   colour: [1080, 320],
   content: [1300, 280],
@@ -163,29 +155,11 @@ const CARD_INNER = poly(leaf(W - 2, H - 2, 1, 47, 7));
 
 /* --- Timing --------------------------------------------------------------- */
 
-/** When (0..1 of the duration) a cubic-bezier easing reaches a given progress. */
-function timeAt(progress: number, [x1, y1, x2, y2]: [number, number, number, number]) {
-  const curve = (t: number, a: number, b: number) =>
-    3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
-  let lo = 0;
-  let hi = 1;
-  for (let k = 0; k < 40; k++) {
-    const mid = (lo + hi) / 2;
-    if (curve(mid, y1, y2) < progress) lo = mid;
-    else hi = mid;
-  }
-  return curve((lo + hi) / 2, x1, x2);
-}
-
-/* Each project petal peels off when the spin carries it round to PEEL_AT,
-   having crossed the rule and ridden a sixth of a turn in full view. */
-const SWIRL_DELAY = PROJECT_ANGLES.map((a0) => {
-  const peel = Math.min(1, Math.max(0, (PEEL_AT + 360 - a0) / SPIN));
-  return Math.round(OPEN_MS * timeAt(peel, RING_EASE));
-});
+/* The bottom petal peels off first, then each one above it in turn. */
+const PEEL_DELAY = PROJECT_ANGLES.map((_, i) => (PROJECT_ANGLES.length - 1 - i) * PEEL_GAP_MS);
 
 /* When the open's last step ends: the top card's content fading in. */
-const OPEN_END = Math.max(...SWIRL_DELAY) + STEP.content[0] + STEP.content[1];
+const OPEN_END = Math.max(...PEEL_DELAY) + STEP.content[0] + STEP.content[1];
 
 /** Where an open step that runs from `start` for `ms` falls in the close: the
  * open run backwards and sped up, so what happened last now happens first. */
@@ -198,7 +172,7 @@ const backwards = (start: number, ms: number) => ({
 const reverse = ([x1, y1, x2, y2]: readonly number[]) =>
   `cubic-bezier(${1 - x2},${1 - y2},${1 - x1},${1 - y1})`;
 
-const SWIRL_EASE = [0.35, 0.1, 0.25, 1] as const;
+const PEEL_EASE = [0.35, 0.1, 0.25, 1] as const;
 const SHAPE_EASE = [0.45, 0, 0.25, 1] as const;
 const COLOUR_EASE = [0.25, 0.1, 0.25, 1] as const;
 const curve = (e: readonly number[]) => `cubic-bezier(${e.join(',')})`;
@@ -206,7 +180,6 @@ const curve = (e: readonly number[]) => `cubic-bezier(${e.join(',')})`;
 /* The close's whole length: until then its timings apply, the flower stays
    in bloom, and hover waits to go back to its quick spring. */
 const CLOSING_MS = Math.round(OPEN_END * CLOSE_PACE) + 100;
-const RING_BACK = backwards(0, OPEN_MS);
 const SCRIM_BACK = backwards(0, 350);
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -406,31 +379,31 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
      px, so they are divided back out of it. */
   const k = view.k;
 
-  const armTransition = open
-    ? tr('transform', OPEN_MS, RING_CURVE)
-    : closing
-      ? tr('transform', RING_BACK.ms, RING_CURVE, RING_BACK.delay)
-      : tr('transform', 320, SPRING);
+  /* The arms never turn: they only pop with the hover. */
   const arm = (theta: number, scale: number): CSSProperties => ({
     transform: `rotate(${theta}deg) scale(${scale})`,
-    transition: armTransition,
+    transition: tr('transform', 320, SPRING),
   });
 
+  /* Each front petal's place in the hover's sprout stagger. */
+  const frontOrder = (a: number) => RING.indexOf(a) + 1;
+  /* The sprout on hover, or the tuck back under the centre. */
+  const sproutTransition = (out: boolean, order: number) =>
+    out ? tr('transform', 520, SPROUT, open ? 0 : (order % 8) * 22) : tr('transform', 260, RETRACT);
+
   /* Decorative petals: a slimmer, darker back ring between the front petals
-     keeps the corner full once the project petals leave. The front petals the
-     turn would bring into view (landing in the visible quarter) fold away as
-     the flower opens, while they are still hidden above the rule, so the open
-     flower shows only its back ring there. They sprout again only once a
-     close has finished, if still hovered. */
-  const decoAngles = RING.filter((a) => !PROJECT_ANGLES.includes(a));
+     keeps the corner full once the project petals leave. The rest of the
+     front ring sits outside the visible quarter. The ghosts are invisible hit
+     areas on the project slots: closed, the cards are inert, so these take
+     the hover and the click that a project petal would. */
   const decos = [
-    ...RING.map((a, i) => ({ theta: a + 11.25, size: BACK, back: true, i })),
-    ...decoAngles.map((a, i) => ({
+    ...RING.map((a, i) => ({ theta: a + 11.25, size: BACK, back: true, ghost: false, i })),
+    ...RING.map((a) => ({
       theta: a,
       size: FRONT,
       back: false,
-      i: i + 1,
-      landsInView: (a + SPIN) % 360 < 90,
+      ghost: PROJECT_ANGLES.includes(a),
+      i: frontOrder(a),
     })),
   ];
   const petalPlace = (size: { len: number; wid: number }, out = grown) => {
@@ -527,41 +500,43 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
           </button>
 
           {decos.map((d) => {
-            const out = 'landsInView' in d && d.landsInView ? grown && !open && !closing : grown;
-            const place = petalPlace(d.size, out);
-            const sprout = out
-              ? tr('transform', 520, SPROUT, open ? 0 : (d.i % 8) * 22)
-              : tr('transform', open ? 420 : 260, RETRACT);
+            const place = petalPlace(d.size);
             return (
               <div
                 key={`${d.back ? 'b' : 'f'}${d.theta}`}
                 aria-hidden="true"
                 className={styles.arm}
-                style={arm(open ? d.theta + SPIN : d.theta, open ? 1 : flowerScale)}
+                style={arm(d.theta, open ? 1 : flowerScale)}
               >
                 <div
                   className={styles.box}
                   style={{
                     transform: `translate(${place.dist}px, 0px) rotate(0deg) scale(${place.sx}, ${place.sy})`,
-                    transition: sprout,
+                    transition: sproutTransition(grown, d.i),
                   }}
                 >
                   <span
                     className={styles.petalHit}
                     style={{
                       clipPath: PETAL_OUTER,
-                      background: d.back ? 'var(--flower-petal-back)' : 'var(--flower-petal)',
+                      background: d.ghost
+                        ? 'transparent'
+                        : d.back
+                          ? 'var(--flower-petal-back)'
+                          : 'var(--flower-petal)',
                     }}
                     onClick={() => setMenu(!open)}
                     {...hoverHandlers}
                   />
-                  <span
-                    className={styles.fill}
-                    style={{
-                      clipPath: PETAL_INNER,
-                      background: d.back ? 'var(--flower-petal-back-inner)' : 'var(--flower-petal-inner)',
-                    }}
-                  />
+                  {!d.ghost && (
+                    <span
+                      className={styles.fill}
+                      style={{
+                        clipPath: PETAL_INNER,
+                        background: d.back ? 'var(--flower-petal-back-inner)' : 'var(--flower-petal-inner)',
+                      }}
+                    />
+                  )}
                 </div>
               </div>
             );
@@ -581,17 +556,15 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
             </p>
             {projects.map((project, i) => {
               const a0 = PROJECT_ANGLES[i] ?? PROJECT_ANGLES[PROJECT_ANGLES.length - 1];
-              const swirl = SWIRL_DELAY[i] ?? 0;
-              const turned = a0 + SPIN;
-              /* The card's centre in the arm's frame at the end of the spin,
-                 and the turn that cancels the arm's so the card lands level. */
+              const peel = PEEL_DELAY[i] ?? 0;
+              /* The card's centre in the arm's frame, and the turn that
+                 cancels the arm's so the card lands level. */
               const { x, y, scale } = landing[i];
               const vx = x / k;
               const vy = y / k;
-              const tx = vx * Math.cos(rad(turned)) + vy * Math.sin(rad(turned));
-              const ty = -vx * Math.sin(rad(turned)) + vy * Math.cos(rad(turned));
-              let psi = -(turned % 360);
-              if (psi <= -180) psi += 360;
+              const tx = vx * Math.cos(rad(a0)) + vy * Math.sin(rad(a0));
+              const ty = -vx * Math.sin(rad(a0)) + vy * Math.cos(rad(a0));
+              const psi = -a0;
               const place = petalPlace(FRONT);
               const isHot = open && hot === i;
               const settled = hot >= 0;
@@ -599,10 +572,10 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
               const transform = open
                 ? `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) rotate(${psi.toFixed(2)}deg) scale(${(scale / k).toFixed(4)}, ${(scale / k).toFixed(4)})`
                 : `translate(${place.dist}px, 0px) rotate(0deg) scale(${place.sx}, ${place.sy})`;
-              /* Open: swirl as a petal, then reshape into the leaf, then
+              /* Open: move out as a petal, then reshape into the leaf, then
                  recolour, then show the content, each step readable on its
-                 own. Close: the same steps backwards, so each petal rejoins
-                 the ring just as the turning flower brings its slot round. */
+                 own. Close: the same steps backwards, the top card first, so
+                 the bottom petal is the last back on the flower. */
               const step = (
                 prop: string,
                 [at, ms]: readonly [number, number],
@@ -610,12 +583,15 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
                 now = false,
               ) => {
                 const forward = ease === 'ease' ? 'ease' : curve(ease);
-                if (open) return tr(prop, ms, forward, now ? 0 : swirl + at);
-                const back = backwards(swirl + at, ms);
+                if (open) return tr(prop, ms, forward, now ? 0 : peel + at);
+                const back = backwards(peel + at, ms);
                 const backEase = reverse(ease === 'ease' ? COLOUR_EASE : ease);
                 return tr(prop, back.ms, backEase, closing ? back.delay : 0);
               };
-              const swirlTransition = step('transform', STEP.swirl, SWIRL_EASE);
+              /* Closed and not closing, the petal sprouts and tucks with the
+                 rest of the front ring on hover. */
+              const peelTransition =
+                open || closing ? step('transform', STEP.peel, PEEL_EASE) : sproutTransition(grown, frontOrder(a0));
               const shapeTransition = join(
                 step('background', STEP.colour, 'ease', settled),
                 step('clip-path', STEP.shape, SHAPE_EASE),
@@ -628,13 +604,13 @@ export default function FlowerNav({ projects, selected, onPick }: FlowerNavProps
                 <div
                   key={project.slug}
                   className={styles.arm}
-                  style={arm(open ? turned : a0, open ? 1 : flowerScale)}
+                  style={arm(a0, open ? 1 : flowerScale)}
                 >
                   <a
                     href={`/projects/#${project.slug}`}
                     className={styles.card}
                     aria-current={current ? 'page' : undefined}
-                    style={{ transform, transition: swirlTransition }}
+                    style={{ transform, transition: peelTransition }}
                     onClick={(event) => {
                       /* New-tab and other modified clicks keep the link's own behaviour. */
                       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
