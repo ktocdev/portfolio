@@ -52,7 +52,7 @@ export default function HomePage() {
             </h2>
             <p className={styles.pitch}>{section.pitch}</p>
             <Link href={section.link.href} className={styles.more}>
-              {section.link.label}{"00a0"}<span aria-hidden="true">→</span>
+              {section.link.label}&nbsp;<span aria-hidden="true">→</span>
             </Link>
           </div>
 
@@ -87,7 +87,7 @@ export default function HomePage() {
             {PITCH_CLOSE.contact}
           </ButtonLink>
           <Link href="/projects" className={styles.more}>
-            {PITCH_CLOSE.projects}{"00a0"}<span aria-hidden="true">→</span>
+            {PITCH_CLOSE.projects}&nbsp;<span aria-hidden="true">→</span>
           </Link>
         </div>
       </section>
