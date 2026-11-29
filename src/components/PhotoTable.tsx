@@ -329,7 +329,6 @@ export default function PhotoTable({ stories, intros, note }: PhotoTableProps) {
                     className={styles.card}
                     data-open={isOpen || undefined}
                     data-pinned={isPinned || undefined}
-                    data-featured={story.featured || undefined}
                     style={
                       {
                         '--r': `${TILTS[i % TILTS.length]}deg`,

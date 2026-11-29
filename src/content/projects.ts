@@ -54,8 +54,6 @@ export type Story = {
   /** Heads a row of its section's cards; stories without one share an
    * unheaded row. */
   group?: string;
-  /** One of the strongest stories: its tape and figure take the accent. */
-  featured?: boolean;
   title: string;
   /** A line icon on the card, above the figure (StoryIcon.tsx). */
   icon?: StoryIconName;
@@ -220,7 +218,6 @@ export const PROJECTS: Project[] = [
         stories: [
           {
             group: 'nebula-nuxt',
-            featured: true,
             title: 'Proposal Stage',
             icon: 'proposal',
             figure: '#1',
@@ -239,7 +236,6 @@ export const PROJECTS: Project[] = [
           },
           {
             group: 'nebula-nuxt',
-            featured: true,
             title: 'Product Integration',
             icon: 'layers',
             figure: '25 of 46',
@@ -291,7 +287,6 @@ export const PROJECTS: Project[] = [
           },
           {
             group: 'Nebula',
-            featured: true,
             title: 'MegaMenu',
             icon: 'components',
             figure: 'Zero shift',
@@ -335,7 +330,6 @@ export const PROJECTS: Project[] = [
           },
           {
             group: 'Nebula',
-            featured: true,
             title: 'ContainerTable',
             icon: 'components',
             figure: 'Cards or scroll',
@@ -396,7 +390,6 @@ export const PROJECTS: Project[] = [
           },
           {
             group: 'AI tooling',
-            featured: true,
             title: 'Claude Skills',
             icon: 'sparkle',
             figure: '1–2 days',
@@ -482,7 +475,6 @@ export const PROJECTS: Project[] = [
         ],
         stories: [
           {
-            featured: true,
             title: 'AI-Native Interfaces',
             icon: 'review',
             figure: 'In parallel',
