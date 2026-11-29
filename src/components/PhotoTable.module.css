@@ -148,11 +148,6 @@
   text-wrap: balance;
 }
 
-/* The strongest stories carry the accent, so they read first. */
-.card[data-featured] .figure {
-  color: var(--accent);
-}
-
 .figureLabel {
   font-family: var(--font-mono);
   font-size: var(--type-mono-xs);
@@ -164,10 +159,10 @@
 
 /* The title on a strip of tape, laid straight across the card's top edge
    and centred, half on the paper and half off. Both ends are pinked the
-   same way, so the strip mirrors itself. Plain tape is a neutral wash; a
-   featured card's takes the accent. */
+   same way, so the strip mirrors itself. Every card's tape is the flower's
+   petal indigo with white type: the same in both themes, as the flower is. */
 .title {
-  --tape: color-mix(in srgb, var(--paper-ink) 9%, var(--paper));
+  --tape: var(--flower-petal);
   --notch: 0.3rem;
   align-self: center;
   max-width: 88%;
@@ -178,7 +173,7 @@
   line-height: 1.15;
   text-align: center;
   text-wrap: balance;
-  color: var(--paper-ink);
+  color: #fff;
   background: var(--tape);
   opacity: 0.94;
   clip-path: polygon(
@@ -223,20 +218,11 @@
   z-index: 1;
 }
 
-.card[data-featured] .title {
-  /* The drawer's selected-card tint, which holds its contrast in both themes. */
-  --tape: var(--accent-selected);
-}
-
-/* The card's line icon, above its figure; a featured card's in the accent. */
+/* The card's line icon, above its figure, in the accent. */
 .icon {
   width: 2rem;
   height: 2rem;
   flex: none;
-  color: var(--muted);
-}
-
-.card[data-featured] .icon {
   color: var(--accent);
 }
 
@@ -311,6 +297,24 @@
   font-size: var(--type-body-md);
   line-height: 1.55;
   text-wrap: pretty;
+}
+
+/* A paragraph with an icon trades its bullet for the icon, in a column of
+   its own so the text keeps one left edge. The icon sits on the first line. */
+.points > li[data-icon] {
+  list-style: none;
+  margin-left: -1.1rem;
+  display: grid;
+  grid-template-columns: 1.4rem 1fr;
+  column-gap: 0.75rem;
+  align-items: start;
+}
+
+.pointIcon {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: calc((1.55em - 1.4rem) / 2);
+  color: var(--accent);
 }
 
 .subs {

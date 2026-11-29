@@ -329,7 +329,6 @@ export default function PhotoTable({ stories, intros, note }: PhotoTableProps) {
                     className={styles.card}
                     data-open={isOpen || undefined}
                     data-pinned={isPinned || undefined}
-                    data-featured={story.featured || undefined}
                     style={
                       {
                         '--r': `${TILTS[i % TILTS.length]}deg`,
@@ -364,29 +363,32 @@ export default function PhotoTable({ stories, intros, note }: PhotoTableProps) {
                     <div id={bodyId} className={styles.body} hidden={!isOpen}>
                       <ul className={styles.points}>
                         {story.points.map((point) => (
-                          <li key={point.text}>
-                            {point.text}
-                            {point.link ? (
-                              <>
-                                {' '}
-                                <a
-                                  href={point.link.href}
-                                  target="_blank"
-                                  rel="noopener"
-                                  className={styles.link}
-                                >
-                                  {point.link.label} <span aria-hidden="true">↗</span>
-                                  <span className="visuallyHidden"> (opens in a new tab)</span>
-                                </a>
-                              </>
-                            ) : null}
-                            {point.subs?.length ? (
-                              <ul className={styles.subs}>
-                                {point.subs.map((sub) => (
-                                  <li key={sub}>{sub}</li>
-                                ))}
-                              </ul>
-                            ) : null}
+                          <li key={point.text} data-icon={point.icon ? '' : undefined}>
+                            {point.icon ? <StoryIcon name={point.icon} className={styles.pointIcon} /> : null}
+                            <div>
+                              {point.text}
+                              {point.link ? (
+                                <>
+                                  {' '}
+                                  <a
+                                    href={point.link.href}
+                                    target="_blank"
+                                    rel="noopener"
+                                    className={styles.link}
+                                  >
+                                    {point.link.label} <span aria-hidden="true">↗</span>
+                                    <span className="visuallyHidden"> (opens in a new tab)</span>
+                                  </a>
+                                </>
+                              ) : null}
+                              {point.subs?.length ? (
+                                <ul className={styles.subs}>
+                                  {point.subs.map((sub) => (
+                                    <li key={sub}>{sub}</li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                            </div>
                           </li>
                         ))}
                       </ul>
