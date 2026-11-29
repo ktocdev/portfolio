@@ -299,6 +299,24 @@
   text-wrap: pretty;
 }
 
+/* A paragraph with an icon trades its bullet for the icon, in a column of
+   its own so the text keeps one left edge. The icon sits on the first line. */
+.points > li[data-icon] {
+  list-style: none;
+  margin-left: -1.1rem;
+  display: grid;
+  grid-template-columns: 1.4rem 1fr;
+  column-gap: 0.75rem;
+  align-items: start;
+}
+
+.pointIcon {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: calc((1.55em - 1.4rem) / 2);
+  color: var(--accent);
+}
+
 .subs {
   padding-left: 1.1rem;
   margin-top: 0.35rem;

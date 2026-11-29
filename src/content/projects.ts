@@ -28,7 +28,8 @@ export type Note =
   | { kind: 'para'; text: string }
   | { kind: 'text'; text: string; link?: Link; subs?: string[] };
 
-export type StoryPoint = { text: string; link?: Link; subs?: string[] };
+/** `icon` sits beside the paragraph in the opened card (StoryIcon.tsx). */
+export type StoryPoint = { text: string; icon?: StoryIconName; link?: Link; subs?: string[] };
 
 /**
  * One instant photo on the case study's table. The print shows `figure` big
@@ -224,12 +225,15 @@ export const PROJECTS: Project[] = [
             figureLabel: "proposal picked as the quarter's committed deliverable",
             points: [
               {
+                icon: 'architect',
                 text: 'Architected nebula-nuxt: Nuxt UI plus custom components, themed to match the legacy Nebula brand, letting teams replace legacy UI incrementally while migrating to Nuxt and separating visual-language changes from component rebuilds. Deliberately transitional, not the end state. Payoff: post-migration, the org can shift visual language via a theme change alone, with no component rebuild needed.',
               },
               {
+                icon: 'roadmap',
                 text: 'Led migration audit and stakeholder roadmap: analyzed legacy Nebula components, flagged highest-priority candidates, determined Nuxt UI equivalent vs. custom rebuild per component, assigned points per component, compiled into timeline.',
               },
               {
+                icon: 'pen',
                 text: "Authored a position paper and presented it at a company AMA to win organization-wide agreement on the platform direction, without formal authority over the teams involved. nebula-nuxt was selected over competing proposals as the quarter's committed deliverable; legacy Nebula support was separately recognized as its own committed item.",
               },
             ],
@@ -242,12 +246,15 @@ export const PROJECTS: Project[] = [
             figureLabel: 'legacy components rebuilt by me in nebula-nuxt',
             points: [
               {
+                icon: 'migrate',
                 text: 'Of the 46 legacy components on the roadmap, 26 had been migrated to nebula-nuxt when I moved on: I built 25 of them and a teammate built the other. The remaining 20 had not yet been started. Partnered with 9 product teams on integration.',
               },
               {
+                icon: 'team',
                 text: 'Teammates also contributed to nebula-nuxt, adding updates and new components alongside my work.',
               },
               {
+                icon: 'plug',
                 text: "Integrated nebula-nuxt into the platform layer with ten production components, including Global Nav, Page Shell, and Modal; added pages to the platform team's playground showing those components under a live theme switcher, legacy Nebula vs. nebula-nuxt side by side, proving they stayed themable inside the production shell.",
               },
             ],
@@ -260,12 +267,15 @@ export const PROJECTS: Project[] = [
             figureLabel: 'editable down to each token, with three preset themes',
             points: [
               {
+                icon: 'book',
                 text: 'Built the new playground doc site for nebula-nuxt with searchable documentation via Nuxt Content; designed and implemented the entire layout and UI, and added robust scaffold, theming, and localization documentation displayed through Nuxt Content.',
               },
               {
+                icon: 'components',
                 text: 'Extended Nuxt UI with custom components: Tabs with responsive nav+panel variants, and Breadcrumbs with dropdowns that convert into a searchable command palette past 7 options, powered by a custom rowCollapse composable not provided by Nuxt UI/Reka out of the box.',
               },
               {
+                icon: 'palette',
                 text: 'Created a live Theme Editor in the nebula-nuxt doc site that switches between the default Nuxt UI theme, legacy Nebula, and another unique theme, with editing granular down to color scale, spacing, font, and border radii and other theme tokens; the theme persists across all component pages until changed or reset.',
               },
             ],
@@ -278,9 +288,11 @@ export const PROJECTS: Project[] = [
             figureLabel: 'APIs, tokens, packages, icons, CI, and tests',
             points: [
               {
+                icon: 'package',
                 text: 'Owned the platform end to end: component APIs, semantic design tokens and theming, shared workspace packages with versioned releases optimized for tree-shaking so apps shipped only the components they used, a separately published icon package, and GitHub Actions CI.',
               },
               {
+                icon: 'shield',
                 text: 'Owned code quality for the library: reviewed PRs and caught issues before release, and backed changes with Vitest and Playwright so they shipped safely to every consumer.',
               },
             ],
@@ -293,19 +305,24 @@ export const PROJECTS: Project[] = [
             figureLabel: 'tabs never move when one is selected: CSS only, SSR-safe',
             points: [
               {
+                icon: 'components',
                 text: 'Built MegaMenu for a Back-to-School product deliverable. It detects at runtime when to collapse into a linked drill-down list, based on the space and content it has.',
                 link: { label: 'MegaMenu demo', href: 'https://nebula.discoveryeducation.com/mega-menu-sink' },
               },
               {
+                icon: 'drilldown',
                 text: 'Designed the responsive collapsed view myself: a linked drill-down list, not an accordion, that lets users tap into a category and navigate back out.',
               },
               {
+                icon: 'tabs',
                 text: "Stopped the tab bar shifting when a tab is selected. A bold selected label is wider, which pushes its neighbors sideways. NebulaButton renders its label into a data-text attribute, so a hidden bold copy can share the label's grid cell and reserve the bold width ahead of time. The fix is CSS only and SSR-safe, with no measuring in the browser.",
               },
               {
+                icon: 'slot',
                 text: "Added a slot to replace any single panel's default categories, CTA and image layout with custom content, while every other panel keeps the standard layout.",
               },
               {
+                icon: 'link',
                 text: 'Panel links mark the current page with aria-current="page" and can open in a new tab.',
               },
             ],
@@ -336,6 +353,7 @@ export const PROJECTS: Project[] = [
             figureLabel: 'stacks in a narrow box, scrolls sideways in a wider one',
             points: [
               {
+                icon: 'resize',
                 text: 'Built NebulaContainerTable, an enhanced NebulaTable that uses container queries, so it adapts to the size of the box it sits in.',
                 link: { label: 'ContainerTable demo', href: 'https://nebula.discoveryeducation.com/container-table-sink' },
               },
@@ -365,9 +383,11 @@ export const PROJECTS: Project[] = [
             figureLabel: "built on the browser's native details element",
             points: [
               {
+                icon: 'code',
                 text: "Built NebulaDetails on the browser's native <details> element, themed to look like Nebula. It matches every style and feature of the original NebulaAccordion, which was built before <details> existed.",
               },
               {
+                icon: 'tree',
                 text: 'NebulaDetails can also take an object as a prop and render it as a nested hierarchy of details.',
               },
             ],
@@ -396,18 +416,23 @@ export const PROJECTS: Project[] = [
             figureLabel: 'of hands-on work saved per component',
             points: [
               {
+                icon: 'pipeline',
                 text: 'Made the design system agent-ready with custom Claude skills that automate end-to-end component delivery (build, docs page, release), with human review at each step, replacing one to two days of hands-on work per component.',
               },
               {
+                icon: 'branch',
                 text: 'Wrote a Claude planning skill that picks the build approach per component: themed primitive, wrapped primitive, or fully custom component.',
               },
               {
+                icon: 'tag',
                 text: 'Wrote a Claude release-automation skill for the migration.',
               },
               {
+                icon: 'migrate',
                 text: 'Wrote a Claude skill to port existing component doc-page examples from Nebula Components to nebula-nuxt, ensuring new components stayed backward compatible.',
               },
               {
+                icon: 'globe',
                 text: 'Wrote Claude Skill to audit and fix localization across the platform, refined against 9 company repos and used successfully in production.',
               },
             ],
@@ -420,12 +445,15 @@ export const PROJECTS: Project[] = [
             figureLabel: 'one skill holding every Nebula form component and its rules',
             points: [
               {
+                icon: 'form',
                 text: 'Wrote a form-building Claude skill that produced valid Nebula forms from plain-language prompts, like this admin form with its required fields, helper text and error states.',
               },
               {
+                icon: 'link',
                 text: 'The skill documented every Nebula form component: its exact prop names and how to associate elements with each other. At the center was NebulaFieldGroup, the container that ties a label and helper text to its control, filled through slots or props and designed to be as flexible as possible to support every use case.',
               },
               {
+                icon: 'book',
                 text: 'Built it in the Opus 4.5–4.6 era, against the advice of the time to write small skills that build on each other through links in the .md. One large skill let the agent see every component and rule at once and build the form holistically, with minimal hallucinations, an approach a bit ahead of its time as models were still getting better at consuming large contexts.',
               },
             ],
@@ -454,9 +482,11 @@ export const PROJECTS: Project[] = [
             figureLabel: 'slash commands that turn dev notes into living specs',
             points: [
               {
+                icon: 'terminal',
                 text: 'Built plan-create/plan-update slash commands for Claude Code: structured markdown plan docs (executive summary, phases, success criteria, known issues) generated conversationally, with approval-gated drafts and diff-style updates. Enforces consistent status markers and preserves historical context across iterations, turning ad hoc dev notes into a living, reviewable spec.',
               },
               {
+                icon: 'chat',
                 text: "Co-hosted the company's AI Office Hours to help engineers adopt AI-assisted development.",
               },
             ],
@@ -481,9 +511,11 @@ export const PROJECTS: Project[] = [
             figureLabel: 'frontend and backend built at once from one REST spec',
             points: [
               {
+                icon: 'dashboard',
                 text: 'Embedded with the AI team to build the frontend of a human-in-the-loop review dashboard where people evaluate and correct AI output; completed a partial design, made the UX calls it left open, and tested it with real users to make the review workflow efficient.',
               },
               {
+                icon: 'braces',
                 text: "Defined the dashboard's REST contract with the backend engineer, writing a detailed spec on data shapes, request semantics (PATCH vs. POST), and full schema trees so both sides could build in parallel.",
               },
             ],
@@ -495,6 +527,7 @@ export const PROJECTS: Project[] = [
             figureLabel: "running, at teachers' first back-to-school login",
             points: [
               {
+                icon: 'gauge',
                 text: "Built the Video Onboarding Modal with a new performance- and accessibility-optimized video player for teachers' first back-to-school login, advising on compression for slow networks and adding engagement tracking for the analytics team; reused two years running.",
               },
             ],
@@ -506,6 +539,7 @@ export const PROJECTS: Project[] = [
             figureLabel: 'product teams, in two-week sprints',
             points: [
               {
+                icon: 'sprint',
                 text: 'Contributed to 12+ product teams, including Techbook, Search, Assessments, Atlas (in-house CMS), Admin Tools, and User Onboarding, working in two-week Agile sprints with product, design, backend, and QA.',
               },
             ],
@@ -517,15 +551,19 @@ export const PROJECTS: Project[] = [
             figureLabel: 'audits, VPAT triage, and hands-on screen reader testing',
             points: [
               {
+                icon: 'audit',
                 text: 'Served as accessibility subject matter expert, running audits and mentoring designers and engineers on WCAG, ARIA, keyboard, and focus requirements through design and code review.',
               },
               {
+                icon: 'clipboard',
                 text: 'Partnered with product teams to help triage VPAT sprints for time-sensitive state adoptions.',
               },
               {
+                icon: 'chat',
                 text: 'Acted as a cross-org resource, advising teams on accessibility best practices.',
               },
               {
+                icon: 'speaker',
                 text: 'Tested manually with NVDA, VoiceOver, high contrast mode, and prefers-reduced-motion.',
               },
             ],
@@ -537,6 +575,7 @@ export const PROJECTS: Project[] = [
             figureLabel: 'for biweekly migrations, watching New Relic',
             points: [
               {
+                icon: 'flag',
                 text: 'Monitored JavaScript errors in New Relic while on call for biweekly migrations, troubleshooting production issues across a multi-team platform; delivered feature-flag projects that rendered UI from backend flag data while keeping tracking metrics intact.',
               },
             ],
