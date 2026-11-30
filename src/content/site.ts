@@ -78,7 +78,10 @@ export const SKILLS: SkillRow[] = [
 export type ContactRow = {
   label: string;
   text: string;
+  /** The resume still links it. */
   href: string;
+  /** On /contact, copied with a click instead of followed as a link. */
+  copy?: boolean;
 };
 
 export const CONTACTS: ContactRow[] = [
@@ -86,6 +89,7 @@ export const CONTACTS: ContactRow[] = [
     label: 'Email',
     text: 'katie.oconnor13@gmail.com',
     href: 'mailto:katie.oconnor13@gmail.com',
+    copy: true,
   },
   {
     label: 'LinkedIn',

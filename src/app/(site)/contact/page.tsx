@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import CopyText from '@/components/CopyText';
 import Figure from '@/components/Figure';
 import { CONTACTS, COPY, IMAGES } from '@/content/site';
 import styles from './page.module.css';
@@ -23,6 +24,15 @@ export default function ContactPage() {
 
         <ul role="list" aria-label="Contact methods" className={styles.list}>
           {CONTACTS.map((contact) => {
+            if (contact.copy) {
+              return (
+                <li key={contact.label} className={styles.row}>
+                  <span className={styles.label}>{contact.label}</span>
+                  <CopyText text={contact.text} className={styles.value} />
+                </li>
+              );
+            }
+
             const isExternal = contact.href.startsWith('http');
 
             return (

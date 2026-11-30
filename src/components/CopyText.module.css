@@ -1,0 +1,52 @@
+.wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  min-width: 0;
+}
+
+/* Reads like the links beside it: accent colour, underline on hover. */
+.text {
+  color: var(--accent);
+  text-align: left;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.text:hover {
+  color: var(--accent-hover);
+  text-decoration-line: underline;
+}
+
+/* The blog code blocks' copy button: bare, a border on hover, border and
+   fill while pressed or showing "Copied". */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon:hover {
+  border-color: var(--border-control);
+  color: var(--accent);
+}
+
+.icon:active,
+.icon[data-copied] {
+  border-color: var(--border-control);
+  background: var(--surface-strong);
+  color: var(--accent);
+}
+
+.status {
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-xs);
+  letter-spacing: var(--tracking-mono);
+  color: var(--muted);
+}
