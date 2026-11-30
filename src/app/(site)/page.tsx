@@ -26,6 +26,7 @@ export default function HomePage() {
       <section className={styles.hero} data-scroll-page="">
         <h1 className={styles.heading}>{PITCH_HERO.heading}</h1>
         <p className={styles.lead}>{PITCH_HERO.lead}</p>
+        {/* The index of offers is hidden for now; restore it to bring it back.
         <nav aria-label="What I offer">
           <ol className={styles.index}>
             {PITCH.map((section, i) => (
@@ -38,6 +39,7 @@ export default function HomePage() {
             ))}
           </ol>
         </nav>
+        */}
       </section>
 
       {PITCH.map((section, i) => (
