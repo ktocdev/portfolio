@@ -14,15 +14,15 @@
      invites the scroll. */
   min-height: min(78dvh, 48rem);
   justify-content: center;
+  align-items: center;
+  margin-inline: auto;
   padding-block: clamp(2rem, 8vh, 6rem);
+  text-align: center;
 }
 
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--type-mono-sm);
-  letter-spacing: var(--tracking-mono-caps);
-  text-transform: uppercase;
-  color: var(--accent);
+/* The index keeps the hero's full width while the text above centers. */
+.hero > nav {
+  align-self: stretch;
 }
 
 .heading {
@@ -54,6 +54,7 @@
 .indexLink {
   display: flex;
   align-items: baseline;
+  justify-content: center;
   gap: 0.75rem;
   padding: 0.85rem 0;
   border-top: 1px solid var(--border);

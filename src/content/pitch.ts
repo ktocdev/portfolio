@@ -22,8 +22,7 @@ export type PitchSection = {
 };
 
 export const PITCH_HERO = {
-  eyebrow: "Katie O'Connor · Senior software engineer · Chicago",
-  heading: 'Senior engineering for teams building with AI.',
+  heading: 'Not Your Average Developer',
   lead: "I architected three generations of a component library behind products used by 45M students, and now I build AI-native products end to end. Here's what I can bring to your team.",
 } as const;
 

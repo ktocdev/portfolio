@@ -24,7 +24,6 @@ export default function HomePage() {
   return (
     <>
       <section className={styles.hero} data-scroll-page="">
-        <p className={styles.eyebrow}>{PITCH_HERO.eyebrow}</p>
         <h1 className={styles.heading}>{PITCH_HERO.heading}</h1>
         <p className={styles.lead}>{PITCH_HERO.lead}</p>
         <nav aria-label="What I offer">
