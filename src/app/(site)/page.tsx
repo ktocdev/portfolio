@@ -13,8 +13,7 @@ export const metadata: Metadata = {
 
 /*
  * The pitch: a hero with an index, then one section per offer, then a close.
- * The page scrolls: each offer's heading holds in place beside its proof
- * while that section passes, and the proof rises in as it comes into view
+ * The page scrolls, and each offer's proof rises in as it comes into view
  * (CSS scroll-driven animations, where supported and motion is allowed).
  *
  * The hero comes first: PageTransition enters a page's first element, so the
