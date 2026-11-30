@@ -134,16 +134,14 @@
   --flower-disk-hover: #4a4f99;
   --flower-label: #eceeff;
   --flower-label-rest: #b7b9e2;
+  /* The DE cards' tape (PhotoTable). */
   --flower-petal: #4a4f99;
-  --flower-petal-inner: #686baa;
-  --flower-petal-back: #2e3160;
-  --flower-petal-back-inner: #3a3f7a;
 }
 
 /* The flower's size: its full design size on a big screen, a step smaller
    for each laptop width or height it steps down to, the smaller of the two
    winning. Under 760px wide it is 0.6 and the open cards stack in a column
-   (FlowerNav.tsx). Registered as a number so FlowerNav can read the resolved
+   (ProjectsNav.tsx). Registered as a number so ProjectsNav can read the resolved
    min() back, and the projects column can clear the flower by it. */
 @property --flower-k {
   syntax: '<number>';

@@ -4,7 +4,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import Carousel from './Carousel';
 import FactsGrid from './FactsGrid';
-import FlowerNav from './FlowerNav';
+import ProjectsNav from './ProjectsNav';
 import PhotoTable from './PhotoTable';
 import type { LeadShot, Note, Project, SpecGroup } from '@/content/projects';
 import { flipHeading } from '@/lib/flipHeading';
@@ -210,7 +210,7 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
   }
 
-  /* Picking a card (the flower closes itself) starts the new project from
+  /* Picking a card (the menu closes itself) starts the new project from
      its top, with focus on it. */
   function pick(index: number) {
     select(index);
@@ -225,9 +225,9 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
     /* data-enter-stagger: the page's entrance flips the title while the
        detail's zones (data-zones, below) rise one after another. */
     <section className={styles.projects} data-enter-stagger="">
-      {/* The project list: a flower in the top-left corner, hanging from the
+      {/* The project list: a circle in the top-left corner, hanging from the
           header's rule. Its cards link to each project's hash. */}
-      <FlowerNav projects={projects} selected={selected} onPick={pick} />
+      <ProjectsNav projects={projects} selected={selected} onPick={pick} />
 
       {/* The page's heading for screen readers; on screen the project's own
           title leads. */}
