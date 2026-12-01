@@ -32,7 +32,7 @@
 }
 
 .heading {
-  font-family: var(--font-display);
+  font-family: var(--font-feature);
   font-weight: 400;
   font-size: var(--type-h1);
   line-height: 1.08;
