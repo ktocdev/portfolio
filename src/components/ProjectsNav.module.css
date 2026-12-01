@@ -50,11 +50,35 @@
   color: var(--text);
   text-decoration: none;
   pointer-events: auto;
+  /* Keeps each card on its own compositor layer for good. Otherwise Chrome
+     drops the layer the moment the reveal's fade ends and repaints the card
+     into the page, and the text visibly shifts as it does: a pop after each
+     card settles. */
+  will-change: opacity, clip-path;
+  backface-visibility: hidden;
 }
 
 .card[data-hot] {
   border-color: var(--accent);
   background: var(--surface-strong);
+}
+
+/* The project on screen: the circle's indigo, and its leaf turned the other
+   way (big corners top-right and bottom-left). */
+.card[aria-current='page'] {
+  border-color: var(--flower-disk);
+  border-radius: 8px 48px 8px 48px;
+  background: var(--flower-disk);
+  color: var(--flower-label);
+}
+
+.card[aria-current='page'] .tagline {
+  color: var(--flower-label-rest);
+}
+
+.card[aria-current='page'][data-hot] {
+  border-color: var(--flower-disk-hover);
+  background: var(--flower-disk-hover);
 }
 
 .card:focus-visible {

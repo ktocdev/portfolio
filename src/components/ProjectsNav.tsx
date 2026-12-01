@@ -44,11 +44,11 @@ const EASE_OUT = 'cubic-bezier(.2,.6,.2,1)';
 /* The reveal: each card wipes open over this long, the next starting this
    much after it. The close is one quick fade. */
 const REVEAL_MS = 360;
-const REVEAL_STEP_MS = 60;
+const REVEAL_STEP_MS = 160;
 const HIDE_MS = 180;
 /* Time to cross from the circle to a card (or between cards) before a
    hover-open menu closes. */
-const LEAVE_MS = 320;
+const LEAVE_MS = 720;
 
 /* The circle's call to action: the home button's glint, first once the page
    has settled, then every so often, a few times at most. It stops for good
