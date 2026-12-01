@@ -78,7 +78,10 @@ export const SKILLS: SkillRow[] = [
 export type ContactRow = {
   label: string;
   text: string;
+  /** The resume still links it. */
   href: string;
+  /** On /contact, copied with a click instead of followed as a link. */
+  copy?: boolean;
 };
 
 export const CONTACTS: ContactRow[] = [
@@ -86,6 +89,7 @@ export const CONTACTS: ContactRow[] = [
     label: 'Email',
     text: 'katie.oconnor13@gmail.com',
     href: 'mailto:katie.oconnor13@gmail.com',
+    copy: true,
   },
   {
     label: 'LinkedIn',
@@ -101,11 +105,6 @@ export const CONTACTS: ContactRow[] = [
 
 /** Per-page copy. */
 export const COPY = {
-  home: {
-    heading: "Hi, I'm Katie.",
-    lead: "I'm a senior software engineer in Chicago. I've architected three generations of a component library, and now I build AI-native apps end to end. I'm endlessly curious about how things work, and driven to learn more.",
-    cta: "See what I've been making",
-  },
   projects: {
     intro:
       'Personal work on GitHub plus one design-system case study. Select a project for screens, notes, and links.',

@@ -24,6 +24,15 @@
   overflow-x: hidden;
 }
 
+/* A page made to scroll (the homepage pitch) needs the document to be its
+   scroller: overflow:auto here would make the shell the scroll container,
+   which never scrolls, so sticky headings wouldn't hold and scroll-driven
+   animations wouldn't run. Such a page is long anyway, so the escape hatch
+   above has nothing to do. */
+.root:has([data-scroll-page]) {
+  overflow: visible;
+}
+
 /* min-height:0 lets the grid child shrink below its content height, which is
    what keeps the page inside one viewport. */
 .main {

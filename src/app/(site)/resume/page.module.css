@@ -59,7 +59,7 @@
 }
 
 .name {
-  font-family: var(--font-display);
+  font-family: var(--font-feature);
   font-weight: 400;
   font-size: var(--doc-size-xl);
   line-height: 1.1;

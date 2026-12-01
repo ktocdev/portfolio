@@ -9,7 +9,7 @@
 }
 
 .wordmark {
-  font-family: var(--font-display);
+  font-family: var(--font-feature);
   font-size: var(--type-wordmark);
   color: var(--text);
   text-decoration: none;

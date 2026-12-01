@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Young_Serif, Atkinson_Hyperlegible_Next, Atkinson_Hyperlegible_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 
 import CookieConsent from '@/components/CookieConsent';
 import { IMAGES, SITE } from '@/content/site';
@@ -20,7 +21,7 @@ const display = Young_Serif({
    size-matched fallback. Harmless — the plain fallback stack in globals.css
    applies — and there is no option that silences it. */
 const body = Atkinson_Hyperlegible_Next({
-  weight: ['400', '500', '700'],
+  weight: ['300', '400', '500', '700'],
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-atkinson',
@@ -31,6 +32,16 @@ const mono = Atkinson_Hyperlegible_Mono({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-atkinson-mono',
+});
+
+/* The feature face, for the logo and the big headings: Baltime, a brush
+   script by Khurasan Studio, free for personal and commercial use
+   (src/fonts/baltime-license.txt). */
+const baltime = localFont({
+  src: '../fonts/baltime.ttf',
+  weight: '400',
+  display: 'swap',
+  variable: '--font-baltime',
 });
 
 const DESCRIPTION =
@@ -114,7 +125,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      className={`${display.variable} ${baltime.variable} ${body.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

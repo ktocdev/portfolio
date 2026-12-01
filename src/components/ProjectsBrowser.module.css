@@ -1,5 +1,5 @@
 /* One centred column: the project gets the page's full reading width, and
-   the project list waits in the flower in the corner. */
+   the project list waits in the circle in the corner. */
 .projects {
   display: flex;
   flex-direction: column;
@@ -12,7 +12,7 @@
 }
 
 .title {
-  font-family: var(--font-display);
+  font-family: var(--font-feature);
   font-weight: 400;
   font-size: var(--type-h1);
   line-height: 1.08;
@@ -40,7 +40,7 @@
 }
 
 /* --- The flower's room ---------------------------------------------------- */
-/* The projects flower (FlowerNav) rests in the top-left corner as a quarter
+/* The projects menu (ProjectsNav) rests in the top-left corner as a quarter
    circle, 235px × 0.88 across at its full size, scaled by --flower-k on
    smaller screens. Where it would reach the column (its edge plus room for the
    logo's overhanging globe and a gap, past the side gutter), the column starts
@@ -250,7 +250,7 @@
 .sectionTitle {
   /* Clear of the page's top edge when a jump link scrolls to it. */
   scroll-margin-top: 2rem;
-  font-family: var(--font-display);
+  font-family: var(--font-feature);
   font-weight: 400;
   font-size: var(--type-h2);
   line-height: 1.1;

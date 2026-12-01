@@ -1,12 +1,28 @@
 .about {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
-  gap: var(--space-column-gap);
+  /* Home's hero grid, which the photo pile was sized in: wider columns scale
+     the headshot and every print up with them. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: clamp(2.5rem, 3.5vw, 5rem);
+  align-items: center;
   min-height: 0;
+  /* As Home's hero did: past ~1400px the pile and the text stop drifting
+     apart and the pair centres in the page. */
+  max-width: 87.5rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vh, 4.5rem) 0;
 }
 
-/* The grid row still stretches the figure to full height; the text centres
-   against it rather than hanging from the top. */
+/* The photo pile at the width it had in Home's hero, where the 40ch lead
+   column capped it: the headshot and every print scale with the column, so
+   a full half of this wider page would draw them much larger. */
+.about > :first-child {
+  width: 100%;
+  max-width: 26rem;
+  justify-self: center;
+}
+
+/* The text centres against the pile rather than hanging from the top. */
 .right {
   display: flex;
   flex-direction: column;
@@ -16,12 +32,17 @@
 }
 
 .heading {
-  font-family: var(--font-display);
+  font-family: var(--font-feature);
   font-weight: 400;
   font-size: var(--type-h1);
   line-height: 1.08;
   letter-spacing: var(--tracking-h1);
   text-wrap: balance;
+}
+
+/* Inline boxes can't take the flip's transform. */
+.word {
+  display: inline-block;
 }
 
 .body {
